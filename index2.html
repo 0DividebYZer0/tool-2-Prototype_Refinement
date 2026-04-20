@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tool 2 Prototype Refinement Planning Workshop</title>
+  <style>
+    :root {
+      --bg: #f2f6fb;
+      --card: rgba(255, 255, 255, 0.96);
+      --ink: #16213d;
+      --muted: #56637a;
+      --line: #cbd5e1;
+      --brand: #0f3d66;
+      --brand-2: #2d6a9f;
+      --accent: #f0b24d;
+      --good: #167a4b;
+      --warn: #b86f12;
+      --soft: #e8eef6;
+      --soft-2: #edf5fd;
+      --pending: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Aptos, "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--ink);
+      line-height: 1.45;
+      background:
+        radial-gradient(circle at top right, rgba(240, 178, 77, 0.2), transparent 22%),
+        linear-gradient(180deg, #edf4fb 0%, #f7fafc 100%);
+    }
+
+    .wrap {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .hero {
+      background: linear-gradient(140deg, #0f3d66 0%, #205887 58%, #2e6fa5 100%);
+      color: #fff;
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: 0 18px 48px rgba(15, 61, 102, 0.24);
+      margin-bottom: 22px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.86;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 4vw, 38px);
+      line-height: 1.1;
+    }
+
+    .hero p {
+      margin: 6px 0;
+      max-width: 900px;
+      opacity: 0.96;
+    }
+
+    .privacy-note {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(310px, 0.8fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .card {
+      margin-bottom: 20px;
+      padding: 22px;
+      border: 1px solid rgba(203, 213, 225, 0.9);
+      border-radius: 20px;
+      background: var(--card);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+      backdrop-filter: blur(8px);
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      color: var(--brand);
+      font-size: 23px;
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      color: var(--brand);
+      font-size: 17px;
+    }
+
+    .section-note {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .field-row,
+    .helper-grid,
+    .part-signoff {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .part-signoff {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--line);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      font-size: 14px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="date"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 16px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--brand-2);
+      box-shadow: 0 0 0 3px rgba(45, 106, 159, 0.14);
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th,
+    td {
+      border: 1px solid var(--line);
+      padding: 10px;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--soft-2);
+      color: var(--brand);
+      text-align: left;
+    }
+
+    .mini {
+      min-width: 108px;
+      width: 100%;
+    }
+
+    .sign-line {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--soft);
+    }
+
+    .sign-line strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .signature-output {
+      min-height: 22px;
+      font-weight: 700;
+    }
+
+    .sidebar-sticky {
+      position: sticky;
+      top: 18px;
+    }
+
+    .summary-box,
+    .matrix-box {
+      margin-bottom: 12px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #f8fbff;
+    }
+
+    .summary-box strong,
+    .matrix-box strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .summary-big {
+      color: var(--brand);
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .summary-small,
+    .footer-note,
+    .autosave-note {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .matrix-box ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--ink);
+      font-size: 14px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 7px 11px;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .quick {
+      background: var(--good);
+    }
+
+    .major {
+      background: var(--warn);
+    }
+
+    .fill {
+      background: #3d6d96;
+    }
+
+    .drop {
+      background: #7c8798;
+    }
+
+    .pending {
+      background: var(--pending);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    button {
+      min-height: 48px;
+      padding: 12px 16px;
+      border: 0;
+      border-radius: 14px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.1);
+    }
+
+    .primary {
+      background: var(--brand);
+      color: #fff;
+    }
+
+    .secondary {
+      background: #e5edf5;
+      color: var(--ink);
+    }
+
+    .accent {
+      background: var(--accent);
+      color: #1f2937;
+    }
+
+    .download-help {
+      margin-top: 14px;
+      padding: 14px;
+      border: 1px solid #f2d59d;
+      border-radius: 16px;
+      background: #fff9ef;
+      color: #7b4b04;
+      font-size: 13px;
+    }
+
+    .submit-panel {
+      margin-top: 14px;
+      padding: 14px;
+      border: 1px solid #bfd8c7;
+      border-radius: 16px;
+      background: #eff7f1;
+    }
+
+    .submit-panel strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--good);
+    }
+
+    .print-only {
+      display: none;
+    }
+
+    @media (max-width: 980px) {
+      .wrap {
+        padding: 16px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        order: -1;
+      }
+
+      .field-row,
+      .helper-grid,
+      .part-signoff,
+      .matrix-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar-sticky {
+        position: static;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .wrap {
+        padding: 12px;
+      }
+
+      .hero,
+      .card {
+        padding: 16px;
+        border-radius: 18px;
+      }
+
+      .hero h1 {
+        font-size: 26px;
+      }
+
+      .card h2 {
+        font-size: 20px;
+      }
+
+      .summary-big {
+        font-size: 25px;
+      }
+
+      .actions {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .actions button {
+        width: 100%;
+      }
+
+      table,
+      thead,
+      tbody,
+      tr,
+      th,
+      td {
+        display: block;
+      }
+
+      thead {
+        display: none;
+      }
+
+      table {
+        border-collapse: separate;
+        border-spacing: 0;
+      }
+
+      tbody {
+        display: grid;
+        gap: 12px;
+      }
+
+      tr {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
+      }
+
+      td {
+        position: relative;
+        min-height: 52px;
+        padding: 12px 12px 12px 120px;
+        border: 0;
+        border-bottom: 1px solid var(--soft);
+      }
+
+      td:last-child {
+        border-bottom: 0;
+      }
+
+      td::before {
+        content: attr(data-label);
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        width: 96px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 800;
+        line-height: 1.2;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      td[data-label="Action"],
+      td[data-label="Priority"] {
+        padding-left: 12px;
+      }
+
+      td[data-label="Action"]::before,
+      td[data-label="Priority"]::before {
+        position: static;
+        display: block;
+        width: auto;
+        margin-bottom: 8px;
+      }
+
+      td[data-label="#"] {
+        padding-left: 54px;
+      }
+
+      td[data-label="#"]::before {
+        width: 34px;
+      }
+
+      textarea {
+        min-height: 104px;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      .wrap {
+        max-width: 100%;
+        padding: 0;
+      }
+
+      .hero {
+        color: #000;
+        background: #fff;
+        border: 1px solid #999;
+        box-shadow: none;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar,
+      .actions,
+      .download-help,
+      .autosave-note {
+        display: none !important;
+      }
+
+      .card {
+        border: 1px solid #999;
+        box-shadow: none;
+        break-inside: avoid;
+      }
+
+      input,
+      textarea,
+      select {
+        border: 1px solid #999;
+      }
+
+      .print-only {
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="eyebrow">NCIF Mentorship Programme</div>
+      <h1>Tool 2 - Prototype Refinement Planning Workshop</h1>
+      <p>Use this digital catch-up version for innovators who missed the live session or still need to submit their Tool 2 output privately.</p>
+      <p>Complete the Improvement Planning Canvas, map your actions, capture your Top 3 Priorities, then download your file or save it as PDF and send it to your mentor.</p>
+      <div class="privacy-note">
+        <strong>Privacy note:</strong> This form is intended to stay private between the innovator and the mentor. It is designed for one-person completion, not peer review.
+      </div>
+    </div>
+
+    <div class="grid">
+      <main>
+        <section class="card">
+          <h2>Participant Details</h2>
+          <p class="section-note">These details will appear on the downloaded file and PDF so the submission is clearly identifiable.</p>
+          <div class="field-row">
+            <div>
+              <label for="innovatorName">Innovator Name</label>
+              <input id="innovatorName" type="text" placeholder="Enter your full name" />
+            </div>
+            <div>
+              <label for="projectName">Project / Innovation</label>
+              <input id="projectName" type="text" placeholder="Enter your project or innovation name" />
+            </div>
+          </div>
+          <div class="field-row">
+            <div>
+              <label for="sessionDate">Submission Date</label>
+              <input id="sessionDate" type="date" />
+            </div>
+            <div>
+              <label for="mentorName">Mentor Name</label>
+              <input id="mentorName" type="text" value="Creston Campher" />
+            </div>
+          </div>
+          <div class="field-row">
+            <div>
+              <label for="mentorEmail">Mentor Email</label>
+              <input id="mentorEmail" type="email" value="crestoncampher@gmail.com" />
+            </div>
+            <div>
+              <label for="mentorWhatsApp">Mentor WhatsApp / DM Contact</label>
+              <input id="mentorWhatsApp" type="text" placeholder="Use the number shared by your mentor" />
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Improvement Planning Canvas</h2>
+          <p class="section-note">Pick one gap from Tool 1 and answer briefly but concretely. A sentence or two per field is enough.</p>
+          <div class="field-row">
+            <div>
+              <label for="gapFocus">1. The gap you are addressing</label>
+              <textarea id="gapFocus" placeholder="Example: My prototype still needs clearer user validation in one real use case."></textarea>
+            </div>
+            <div>
+              <label for="improvementDeliver">2. The improvement you will deliver</label>
+              <textarea id="improvementDeliver" placeholder="What does better look like? Make it specific and measurable."></textarea>
+            </div>
+          </div>
+          <div class="field-row">
+            <div>
+              <label for="priorityEvidence">3. Evidence this is the right priority</label>
+              <textarea id="priorityEvidence" placeholder="User feedback, test data, observations, cost issues, or other evidence."></textarea>
+            </div>
+            <div>
+              <label for="whoInvolved">4. Who needs to be involved</label>
+              <textarea id="whoInvolved" placeholder="Users, suppliers, partners, regulators, funders, or support people."></textarea>
+            </div>
+          </div>
+          <div class="field-row">
+            <div>
+              <label for="smallestStep">5. Smallest useful step this week</label>
+              <textarea id="smallestStep" placeholder="What is the smallest realistic move you can make in the next 7 days?"></textarea>
+            </div>
+            <div>
+              <label for="blockers">6. What could block you</label>
+              <textarea id="blockers" placeholder="Name the likely blockers so you can work around them early."></textarea>
+            </div>
+          </div>
+          <div class="field-row">
+            <div>
+              <label for="successMeasure">7. How you will know it worked</label>
+              <textarea id="successMeasure" placeholder="What evidence will show the improvement worked?"></textarea>
+            </div>
+            <div>
+              <label for="nextStep">8. Next step after this week</label>
+              <textarea id="nextStep" placeholder="If the first step works, what is the logical next move?"></textarea>
+            </div>
+          </div>
+          <div class="part-signoff">
+            <div class="sign-line">
+              <strong>Canvas Innovator Signature</strong>
+              <div class="signature-output" data-signature-output="name">Type your name below to sign this submission.</div>
+            </div>
+            <div class="sign-line">
+              <strong>Canvas Signature Date</strong>
+              <div class="signature-output" data-signature-output="date">Select a signature date.</div>
+            </div>
+            <div class="sign-line">
+              <strong>Mentor Signature</strong>
+              <div class="signature-output">To be completed after submission.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Priority Actions and Matrix</h2>
+          <p class="section-note">List up to five actions, then rate each on impact and effort. The tool will sort them into a simple matrix summary for you.</p>
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 6%">#</th>
+                <th style="width: 38%">Action</th>
+                <th style="width: 14%">Impact</th>
+                <th style="width: 14%">Effort</th>
+                <th>Quadrant</th>
+              </tr>
+            </thead>
+            <tbody id="actionTable"></tbody>
+          </table>
+        </section>
+
+        <section class="card">
+          <h2>Top 3 Priorities</h2>
+          <p class="section-note">From your canvas and action list, choose the three priorities you are actually committing to next.</p>
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 6%">#</th>
+                <th style="width: 34%">Priority</th>
+                <th style="width: 34%">Smallest step this week</th>
+                <th>By when</th>
+              </tr>
+            </thead>
+            <tbody id="topPriorityTable"></tbody>
+          </table>
+          <div class="part-signoff">
+            <div class="sign-line">
+              <strong>Top 3 Innovator Signature</strong>
+              <div class="signature-output" data-signature-output="name">Type your name below to sign this submission.</div>
+            </div>
+            <div class="sign-line">
+              <strong>Top 3 Signature Date</strong>
+              <div class="signature-output" data-signature-output="date">Select a signature date.</div>
+            </div>
+            <div class="sign-line">
+              <strong>Mentor Signature</strong>
+              <div class="signature-output">To be completed after submission.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card print-only">
+          <h2>Submission Summary</h2>
+          <div class="helper-grid">
+            <div class="summary-box">
+              <strong>Canvas Progress</strong>
+              <div id="printCanvasSummary" class="summary-big">0 / 8</div>
+              <div id="printCanvasProgress" class="summary-small">0 canvas fields completed</div>
+            </div>
+            <div class="summary-box">
+              <strong>Priority Actions</strong>
+              <div id="printActionSummary" class="summary-big">0 / 5</div>
+              <div id="printActionProgress" class="summary-small">0 actions fully mapped</div>
+            </div>
+          </div>
+          <div class="summary-box">
+            <strong>Top 3 Priorities</strong>
+            <div id="printTop3Summary" class="summary-big">0 / 3</div>
+            <div id="printTop3Progress" class="summary-small">0 complete priority rows</div>
+          </div>
+          <div class="matrix-grid">
+            <div class="matrix-box">
+              <strong>Quick Wins</strong>
+              <ul id="printQuickWins">
+                <li>No actions mapped yet.</li>
+              </ul>
+            </div>
+            <div class="matrix-box">
+              <strong>Major Projects</strong>
+              <ul id="printMajorProjects">
+                <li>No actions mapped yet.</li>
+              </ul>
+            </div>
+            <div class="matrix-box">
+              <strong>Fill-Ins</strong>
+              <ul id="printFillIns">
+                <li>No actions mapped yet.</li>
+              </ul>
+            </div>
+            <div class="matrix-box">
+              <strong>Avoid / Drop</strong>
+              <ul id="printAvoidList">
+                <li>No actions mapped yet.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="submit-panel">
+            <strong>Send completed Tool 2 submission to your mentor</strong>
+            <div id="printSubmitDetails">Use the mentor email or WhatsApp details shown in the participant section.</div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Participant Signature</h2>
+          <p class="section-note">Your typed name below will populate the signature lines for the canvas and Top 3 priorities.</p>
+          <div class="field-row">
+            <div>
+              <label for="participantSignature">Type your full name as signature</label>
+              <input id="participantSignature" type="text" placeholder="Type your full name" />
+            </div>
+            <div>
+              <label for="signatureDate">Signature Date</label>
+              <input id="signatureDate" type="date" />
+            </div>
+          </div>
+          <div>
+            <label for="mentorAsk">Main question or support needed from your mentor</label>
+            <textarea id="mentorAsk" placeholder="Example: I need help validating my priority, finding the right pilot partner, or tightening my first action."></textarea>
+          </div>
+          <p class="footer-note">Recommended sharing workflow: click Download Filled HTML first so you keep a reopenable copy, then click Print / Save PDF and send the PDF to your mentor by email or WhatsApp.</p>
+        </section>
+      </main>
+
+      <aside class="sidebar">
+        <div class="sidebar-sticky">
+          <section class="card">
+            <h2>Refinement Summary</h2>
+            <div class="summary-box">
+              <strong>Canvas Progress</strong>
+              <div id="canvasSummary" class="summary-big">0 / 8</div>
+              <div id="canvasProgress" class="summary-small">0 canvas fields completed</div>
+            </div>
+            <div class="summary-box">
+              <strong>Priority Actions</strong>
+              <div id="actionSummary" class="summary-big">0 / 5</div>
+              <div id="actionProgress" class="summary-small">0 actions fully mapped</div>
+            </div>
+            <div class="summary-box">
+              <strong>Top 3 Priorities</strong>
+              <div id="top3Summary" class="summary-big">0 / 3</div>
+              <div id="top3Progress" class="summary-small">0 complete priority rows</div>
+            </div>
+
+            <div class="matrix-grid">
+              <div class="matrix-box">
+                <strong>Quick Wins</strong>
+                <ul id="quickWins">
+                  <li>No actions mapped yet.</li>
+                </ul>
+              </div>
+              <div class="matrix-box">
+                <strong>Major Projects</strong>
+                <ul id="majorProjects">
+                  <li>No actions mapped yet.</li>
+                </ul>
+              </div>
+              <div class="matrix-box">
+                <strong>Fill-Ins</strong>
+                <ul id="fillIns">
+                  <li>No actions mapped yet.</li>
+                </ul>
+              </div>
+              <div class="matrix-box">
+                <strong>Avoid / Drop</strong>
+                <ul id="avoidList">
+                  <li>No actions mapped yet.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button class="primary" id="printBtn" type="button">Print / Save PDF</button>
+              <button class="accent" id="downloadBtn" type="button">Download Filled HTML</button>
+              <button class="secondary" id="saveBtn" type="button">Save Draft</button>
+              <button class="secondary" id="loadBtn" type="button">Restore Draft</button>
+              <button class="secondary" id="resetBtn" type="button">Reset Form</button>
+            </div>
+
+            <div id="autosaveStatus" class="autosave-note">Changes auto-save on this device.</div>
+
+            <div class="download-help">
+              <strong>Best sharing workflow:</strong> first click <strong>Download Filled HTML</strong> so the innovator keeps a reopenable copy, then click <strong>Print / Save PDF</strong> and send the PDF to the mentor privately.
+            </div>
+
+            <div class="submit-panel">
+              <strong>Send completed Tool 2 submission to your mentor</strong>
+              <div id="submitDetails">Use the mentor email or WhatsApp details shown in the participant section.</div>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const actionRows = 5;
+    const topPriorityRows = 3;
+    const STORAGE_KEY = "tool2PrototypeRefinementDataV1";
+
+    const canvasFieldIds = [
+      "gapFocus",
+      "improvementDeliver",
+      "priorityEvidence",
+      "whoInvolved",
+      "smallestStep",
+      "blockers",
+      "successMeasure",
+      "nextStep"
+    ];
+
+    const actionTable = document.getElementById("actionTable");
+    const topPriorityTable = document.getElementById("topPriorityTable");
+
+    for (let index = 0; index < actionRows; index += 1) {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td data-label="#">${index + 1}</td>
+        <td data-label="Action"><textarea id="action-desc-${index}" placeholder="Write one specific action"></textarea></td>
+        <td data-label="Impact">
+          <select id="action-impact-${index}" class="mini">
+            <option value="">Select</option>
+            <option value="H">H</option>
+            <option value="M">M</option>
+            <option value="L">L</option>
+          </select>
+        </td>
+        <td data-label="Effort">
+          <select id="action-effort-${index}" class="mini">
+            <option value="">Select</option>
+            <option value="H">H</option>
+            <option value="M">M</option>
+            <option value="L">L</option>
+          </select>
+        </td>
+        <td data-label="Quadrant" id="action-quadrant-${index}"><span class="pill pending">Awaiting ratings</span></td>
+      `;
+      actionTable.appendChild(row);
+    }
+
+    for (let index = 0; index < topPriorityRows; index += 1) {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td data-label="#">${index + 1}</td>
+        <td data-label="Priority"><textarea id="top-priority-${index}" placeholder="Write the priority in one clear sentence"></textarea></td>
+        <td data-label="Smallest step"><textarea id="top-step-${index}" placeholder="What is the smallest useful step this week?"></textarea></td>
+        <td data-label="By when"><input id="top-date-${index}" type="date" /></td>
+      `;
+      topPriorityTable.appendChild(row);
+    }
+
+    function getLocalDateValue() {
+      const now = new Date();
+      const local = new Date(now.getTime() - (now.getTimezoneOffset() * 60000));
+      return local.toISOString().slice(0, 10);
+    }
+
+    function getQuadrant(impact, effort) {
+      if (!impact || !effort) {
+        return {
+          className: "pending",
+          label: "Awaiting ratings",
+          bucket: "pending"
+        };
+      }
+
+      if (impact === "H" && effort === "L") {
+        return {
+          className: "quick",
+          label: "Quick Win",
+          bucket: "quick"
+        };
+      }
+
+      if (impact === "H") {
+        return {
+          className: "major",
+          label: "Major Project",
+          bucket: "major"
+        };
+      }
+
+      if (impact === "M" && effort === "M") {
+        return {
+          className: "fill",
+          label: "Fill-In",
+          bucket: "fill"
+        };
+      }
+
+      if (effort === "L") {
+        return {
+          className: "fill",
+          label: "Fill-In",
+          bucket: "fill"
+        };
+      }
+
+      return {
+        className: "drop",
+        label: "Avoid / Drop",
+        bucket: "drop"
+      };
+    }
+
+    function setText(id, value) {
+      const node = document.getElementById(id);
+      if (node) node.textContent = value;
+    }
+
+    function setHtml(id, value) {
+      const node = document.getElementById(id);
+      if (node) node.innerHTML = value;
+    }
+
+    function setList(id, items) {
+      const node = document.getElementById(id);
+      if (!node) return;
+
+      if (!items.length) {
+        node.innerHTML = "<li>No actions mapped yet.</li>";
+        return;
+      }
+
+      node.innerHTML = items.map((item) => `<li>${item}</li>`).join("");
+    }
+
+    function updateSignatureOutputs() {
+      const name = document.getElementById("participantSignature").value.trim();
+      const date = document.getElementById("signatureDate").value.trim();
+
+      document.querySelectorAll('[data-signature-output="name"]').forEach((node) => {
+        node.textContent = name || "Type your name below to sign this submission.";
+      });
+
+      document.querySelectorAll('[data-signature-output="date"]').forEach((node) => {
+        node.textContent = date || "Select a signature date.";
+      });
+    }
+
+    function updateSubmissionDetails() {
+      const mentorName = document.getElementById("mentorName").value.trim() || "your mentor";
+      const mentorEmail = document.getElementById("mentorEmail").value.trim();
+      const mentorWhatsApp = document.getElementById("mentorWhatsApp").value.trim();
+
+      const details = [];
+      if (mentorEmail) details.push(`Email ${mentorName}: ${mentorEmail}`);
+      if (mentorWhatsApp) details.push(`WhatsApp / DM: ${mentorWhatsApp}`);
+      if (!mentorEmail && !mentorWhatsApp) details.push("Use the contact details your mentor shared with you.");
+
+      const text = details.join(" | ");
+      setText("submitDetails", text);
+      setText("printSubmitDetails", text);
+    }
+
+    function getActionLabel(index) {
+      const desc = document.getElementById(`action-desc-${index}`).value.trim();
+      return desc ? `#${index + 1} ${desc}` : `#${index + 1}`;
+    }
+
+    function updateSummary() {
+      const canvasAnswered = canvasFieldIds.filter((id) => document.getElementById(id).value.trim()).length;
+
+      let actionMapped = 0;
+      const quickWins = [];
+      const majorProjects = [];
+      const fillIns = [];
+      const avoidList = [];
+
+      for (let index = 0; index < actionRows; index += 1) {
+        const desc = document.getElementById(`action-desc-${index}`).value.trim();
+        const impact = document.getElementById(`action-impact-${index}`).value;
+        const effort = document.getElementById(`action-effort-${index}`).value;
+        const quadrant = getQuadrant(impact, effort);
+
+        setHtml(`action-quadrant-${index}`, `<span class="pill ${quadrant.className}">${quadrant.label}</span>`);
+
+        if (desc && impact && effort) {
+          actionMapped += 1;
+          const label = getActionLabel(index);
+
+          if (quadrant.bucket === "quick") quickWins.push(label);
+          if (quadrant.bucket === "major") majorProjects.push(label);
+          if (quadrant.bucket === "fill") fillIns.push(label);
+          if (quadrant.bucket === "drop") avoidList.push(label);
+        }
+      }
+
+      let top3Completed = 0;
+      for (let index = 0; index < topPriorityRows; index += 1) {
+        const priority = document.getElementById(`top-priority-${index}`).value.trim();
+        const step = document.getElementById(`top-step-${index}`).value.trim();
+        if (priority && step) top3Completed += 1;
+      }
+
+      setText("canvasSummary", `${canvasAnswered} / ${canvasFieldIds.length}`);
+      setText("canvasProgress", `${canvasAnswered} canvas fields completed`);
+      setText("actionSummary", `${actionMapped} / ${actionRows}`);
+      setText("actionProgress", `${actionMapped} actions fully mapped`);
+      setText("top3Summary", `${top3Completed} / ${topPriorityRows}`);
+      setText("top3Progress", `${top3Completed} complete priority rows`);
+
+      setText("printCanvasSummary", `${canvasAnswered} / ${canvasFieldIds.length}`);
+      setText("printCanvasProgress", `${canvasAnswered} canvas fields completed`);
+      setText("printActionSummary", `${actionMapped} / ${actionRows}`);
+      setText("printActionProgress", `${actionMapped} actions fully mapped`);
+      setText("printTop3Summary", `${top3Completed} / ${topPriorityRows}`);
+      setText("printTop3Progress", `${top3Completed} complete priority rows`);
+
+      setList("quickWins", quickWins);
+      setList("majorProjects", majorProjects);
+      setList("fillIns", fillIns);
+      setList("avoidList", avoidList);
+      setList("printQuickWins", quickWins);
+      setList("printMajorProjects", majorProjects);
+      setList("printFillIns", fillIns);
+      setList("printAvoidList", avoidList);
+
+      updateSignatureOutputs();
+      updateSubmissionDetails();
+    }
+
+    function getFormData() {
+      const data = {};
+      document.querySelectorAll("input, textarea, select").forEach((element) => {
+        if (element.id) data[element.id] = element.value;
+      });
+      return data;
+    }
+
+    function setFormData(data) {
+      document.querySelectorAll("input, textarea, select").forEach((element) => {
+        if (element.id && Object.prototype.hasOwnProperty.call(data, element.id)) {
+          element.value = data[element.id];
+        }
+      });
+      updateSummary();
+    }
+
+    function setAutosaveStatus(message) {
+      setText("autosaveStatus", message);
+    }
+
+    function saveDraft(message = "Draft saved on this device.") {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(getFormData()));
+      setAutosaveStatus(message);
+    }
+
+    function restoreDraft(showMessage = true) {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        if (showMessage) {
+          alert("No saved draft was found on this device.");
+        }
+        return false;
+      }
+
+      try {
+        setFormData(JSON.parse(raw));
+        setAutosaveStatus("Saved draft restored from this device.");
+        if (showMessage) {
+          alert("Saved draft restored.");
+        }
+        return true;
+      } catch (error) {
+        if (showMessage) {
+          alert("The saved draft could not be restored.");
+        }
+        setAutosaveStatus("Saved draft could not be restored.");
+        return false;
+      }
+    }
+
+    function buildFileName(extension) {
+      const innovator = (document.getElementById("innovatorName").value.trim() || "innovator").toLowerCase();
+      const project = (document.getElementById("projectName").value.trim() || "tool-2").toLowerCase();
+      const safeName = `${innovator}-${project}-tool-2`
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 90) || "tool-2-submission";
+
+      return `${safeName}.${extension}`;
+    }
+
+    function syncClonedControls(cloneRoot) {
+      const liveControls = document.querySelectorAll("input, textarea, select");
+      const cloneControls = cloneRoot.querySelectorAll("input, textarea, select");
+
+      liveControls.forEach((liveControl, index) => {
+        const cloneControl = cloneControls[index];
+        if (!cloneControl) return;
+
+        if (liveControl.tagName === "TEXTAREA") {
+          cloneControl.textContent = liveControl.value;
+          cloneControl.value = liveControl.value;
+          return;
+        }
+
+        if (liveControl.tagName === "SELECT") {
+          Array.from(cloneControl.options).forEach((option, optionIndex) => {
+            if (optionIndex === liveControl.selectedIndex) {
+              option.setAttribute("selected", "selected");
+            } else {
+              option.removeAttribute("selected");
+            }
+          });
+          cloneControl.value = liveControl.value;
+          return;
+        }
+
+        cloneControl.setAttribute("value", liveControl.value);
+        cloneControl.value = liveControl.value;
+      });
+    }
+
+    function downloadFilledHtml() {
+      updateSummary();
+      saveDraft("Draft saved and download prepared.");
+
+      const clone = document.documentElement.cloneNode(true);
+      syncClonedControls(clone);
+
+      const blob = new Blob([`<!DOCTYPE html>\n${clone.outerHTML}`], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = buildFileName("html");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      setAutosaveStatus("Filled Tool 2 submission downloaded as HTML.");
+    }
+
+    let autosaveTimer;
+    function queueAutosave() {
+      window.clearTimeout(autosaveTimer);
+      autosaveTimer = window.setTimeout(() => {
+        saveDraft("Changes auto-saved on this device.");
+      }, 250);
+    }
+
+    document.addEventListener("input", () => {
+      updateSummary();
+      queueAutosave();
+    });
+
+    document.addEventListener("change", () => {
+      updateSummary();
+      queueAutosave();
+    });
+
+    document.getElementById("saveBtn").addEventListener("click", () => {
+      saveDraft("Draft saved on this device.");
+      alert("Draft saved on this device.");
+    });
+
+    document.getElementById("loadBtn").addEventListener("click", () => {
+      restoreDraft(true);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (!confirm("Clear all fields in this Tool 2 submission?")) return;
+
+      document.querySelectorAll("input, textarea, select").forEach((element) => {
+        if (element.tagName === "SELECT") {
+          element.selectedIndex = 0;
+        } else {
+          element.value = "";
+        }
+      });
+
+      const today = getLocalDateValue();
+      document.getElementById("sessionDate").value = today;
+      document.getElementById("signatureDate").value = today;
+      document.getElementById("mentorName").value = "Creston Campher";
+      document.getElementById("mentorEmail").value = "crestoncampher@gmail.com";
+
+      localStorage.removeItem(STORAGE_KEY);
+      setAutosaveStatus("Form cleared. Local draft removed from this device.");
+      updateSummary();
+    });
+
+    document.getElementById("printBtn").addEventListener("click", () => {
+      updateSummary();
+      saveDraft("Draft saved before print.");
+      window.print();
+    });
+
+    document.getElementById("downloadBtn").addEventListener("click", downloadFilledHtml);
+
+    function hasExistingResponses() {
+      if (document.getElementById("innovatorName").value.trim()) return true;
+      if (document.getElementById("projectName").value.trim()) return true;
+      if (document.getElementById("participantSignature").value.trim()) return true;
+      if (document.getElementById("mentorAsk").value.trim()) return true;
+
+      if (canvasFieldIds.some((id) => document.getElementById(id).value.trim())) return true;
+
+      for (let index = 0; index < actionRows; index += 1) {
+        if (document.getElementById(`action-desc-${index}`).value.trim()) return true;
+        if (document.getElementById(`action-impact-${index}`).value) return true;
+        if (document.getElementById(`action-effort-${index}`).value) return true;
+      }
+
+      for (let index = 0; index < topPriorityRows; index += 1) {
+        if (document.getElementById(`top-priority-${index}`).value.trim()) return true;
+        if (document.getElementById(`top-step-${index}`).value.trim()) return true;
+        if (document.getElementById(`top-date-${index}`).value) return true;
+      }
+
+      return false;
+    }
+
+    const today = getLocalDateValue();
+    if (!document.getElementById("sessionDate").value) {
+      document.getElementById("sessionDate").value = today;
+    }
+    if (!document.getElementById("signatureDate").value) {
+      document.getElementById("signatureDate").value = today;
+    }
+
+    if (!hasExistingResponses()) {
+      restoreDraft(false);
+    }
+    updateSummary();
+  </script>
+</body>
+</html>
